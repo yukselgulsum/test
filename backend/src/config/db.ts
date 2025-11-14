@@ -1,0 +1,21 @@
+import mysql from "mysql2/promise";
+import { env } from "./env.js";
+
+export const pool = mysql.createPool({
+  host: env.db.host,
+  user: env.db.user,
+  password: env.db.password,
+  database: env.db.database,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
+});
+
+export async function pingDB() {
+  const conn = await pool.getConnection();
+  try {
+    await conn.ping();
+  } finally {
+    conn.release();
+  }
+}
